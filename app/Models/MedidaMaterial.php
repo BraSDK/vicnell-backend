@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+
+class MedidaMaterial extends Model
+{
+    protected $table = 'medidas_materiales';
+    protected $fillable = ['material_id', 'proveedor_id', 'dimensiones', 'unidad_medida', 'costo_base'];
+
+    public function material(): BelongsTo
+    {
+        return $this->belongsTo(Material::class, 'material_id');
+    }
+
+    public function proveedor(): BelongsTo
+    {
+        return $this->belongsTo(Proveedor::class, 'proveedor_id');
+    }
+
+    // Relación Polimórfica: Permite a esta medida tener muchos historiales
+    public function historialPrecios(): MorphMany
+    {
+        return $this->morphMany(HistorialPrecio::class, 'item', 'tipo_item', 'item_id');
+    }
+}
