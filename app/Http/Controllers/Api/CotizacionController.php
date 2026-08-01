@@ -4,18 +4,23 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\CotizacionService;
+use App\Services\OrdenTrabajoService;
+use Illuminate\Support\Facades\Log;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class CotizacionController extends Controller
 {
     protected $cotizacionService;
+    protected $ordenTrabajoService;
     /**
      * Display a listing of the resource.
      */
 
-    public function __construct(CotizacionService $cotizacionService)
+    public function __construct(CotizacionService $cotizacionService, OrdenTrabajoService $ordenTrabajoService)
     {
         $this->cotizacionService = $cotizacionService;
+        $this->ordenTrabajoService = $ordenTrabajoService;
     }
 
     public function index()
@@ -43,7 +48,8 @@ class CotizacionController extends Controller
             'detalles.*.descripcion_elemento' => 'required|string|max:255',
             'detalles.*.cantidad' => 'required|integer|min:1',
             'detalles.*.costo_unitario_proveedor' => 'required|numeric|min:0',
-            'detalles.*.item_catalogo_id' => 'nullable|exists:items_catalogo,id',
+            'detalles.*.tipo_item' => 'required|in:medida_material,servicio',
+            'detalles.*.item_id' => 'required|integer'
         ]);
 
         // Incluimos los márgenes en los datos de la cabecera
@@ -59,6 +65,74 @@ class CotizacionController extends Controller
             'mensaje' => 'Cotización generada exitosamente con márgenes dinámicos',
             'data' => $cotizacion
         ], 201);
+    }
+
+    public function cambiarEstado(Request $request, $id)
+    {
+        $request->validate([
+            'estado' => 'required|in:pendiente,en_proceso,rechazado'
+        ]);
+
+        $cotizacion = $this->cotizacionService->obtenerPorId($id);
+        
+        if (!$cotizacion) {
+            return response()->json(['mensaje' => 'Cotización no encontrada'], 404);
+        }
+
+        $cotizacion->update(['estado' => $request->estado]);
+
+        // 🔥 LÓGICA MÁGICA: Si el nuevo estado es 'en_proceso', generamos las OTs automáticamente
+        $ordenes = [];
+        if ($request->estado === 'en_proceso') {
+            try {
+                // El servicio se encarga de agrupar todo y emitir las OTs por proveedor
+                $ordenes = $this->ordenTrabajoService->generarOrdenesDesdeCotizacion($cotizacion->id);
+            } catch (\Exception $e) {
+                // Si ya estaban generadas o hubo un error, lo registramos pero no bloqueamos
+                Log::warning('OT Generación: ' . $e->getMessage());
+            }
+        }
+
+        return response()->json([
+            'mensaje' => 'Estado actualizado correctamente', 
+            'data' => $cotizacion,
+            'ordenes_generadas' => $ordenes
+        ], 200);
+    }
+
+    public function descargarPdf($id)
+    {
+        $cotizacion = $this->cotizacionService->obtenerPorId($id);
+
+        if (!$cotizacion) {
+            return response()->json(['mensaje' => 'Cotización no encontrada'], 404);
+        }
+
+        // Cargamos la vista Blade y le pasamos los datos
+        $pdf = Pdf::loadView('cotizaciones.pdf', compact('cotizacion'));
+        
+        // Retornamos el PDF para que el navegador lo descargue o lo previsualice
+        return $pdf->stream('Cotizacion_' . $cotizacion->codigo_cotizacion . '.pdf');
+    }
+
+    public function cambiarMargen(Request $request, $id)
+    {
+        $request->validate([
+            'margen_aplicado' => 'required|in:1,2,3'
+        ]);
+
+        $cotizacion = $this->cotizacionService->obtenerPorId($id);
+        
+        if (!$cotizacion) {
+            return response()->json(['mensaje' => 'Cotización no encontrada'], 404);
+        }
+
+        $cotizacion->update(['margen_aplicado' => $request->margen_aplicado]);
+
+        return response()->json([
+            'mensaje' => 'Margen de cotización actualizado. El PDF reflejará los nuevos precios.',
+            'data' => $cotizacion
+        ], 200);
     }
 
     /**

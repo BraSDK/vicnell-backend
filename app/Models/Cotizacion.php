@@ -12,7 +12,7 @@ class Cotizacion extends Model
     
     protected $fillable = [
         'codigo_cotizacion', 'cliente_id', 'usuario_id', 'tiempo_entrega_dias', 
-        'incluye_igv', 'estado', 'total_costo_base', 
+        'incluye_igv', 'estado', 'margen_aplicado', 'archivo_pdf','total_costo_base', 
         'porcentaje_margen_1', 'total_margen_1', 
         'porcentaje_margen_2', 'total_margen_2', 
         'porcentaje_margen_3', 'total_margen_3'

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class OrdenTrabajoDetalle extends Model
 {
@@ -11,7 +12,8 @@ class OrdenTrabajoDetalle extends Model
 
     protected $fillable = [
         'orden_trabajo_id',
-        'item_catalogo_id',
+        'tipo_item',        // <-- NUEVO
+        'item_id',          // <-- NUEVO
         'descripcion_item',
         'cantidad_pedida',
         'costo_unitario',
@@ -23,8 +25,9 @@ class OrdenTrabajoDetalle extends Model
         return $this->belongsTo(OrdenTrabajo::class, 'orden_trabajo_id');
     }
 
-    public function itemCatalogo(): BelongsTo
+    // Relación polimórfica para saber si es un Servicio o un Material
+    public function item(): MorphTo
     {
-        return $this->belongsTo(ItemCatalogo::class, 'item_catalogo_id');
+        return $this->morphTo(__FUNCTION__, 'tipo_item', 'item_id');
     }
 }

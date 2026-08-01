@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\ItemCatalogoController;
 use App\Http\Controllers\Api\TipoMaterialController;
 use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\MedidaMaterialController;
+use App\Http\Controllers\Api\ServicioController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,7 +37,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('proveedores', ProveedorController::class);
     Route::get('items-catalogo/{item}/historial', [ItemCatalogoController::class, 'historial']);
     Route::apiResource('items-catalogo', ItemCatalogoController::class);
+
+    // Endpoints de cotizaciones
     Route::apiResource('cotizaciones', CotizacionController::class)->only(['index', 'store', 'show']);
+    Route::get('cotizaciones/{id}/pdf', [CotizacionController::class, 'descargarPdf']);
+    Route::patch('cotizaciones/{id}/estado', [CotizacionController::class, 'cambiarEstado']);
+    Route::apiResource('cotizaciones', CotizacionController::class)->only(['index', 'store', 'show']);
+    Route::patch('cotizaciones/{id}/margen', [CotizacionController::class, 'cambiarMargen']);
 
     // Endpoints del Sprint 2 (Materiales)
     Route::get('medidas-materiales/{id}/historial', [MedidaMaterialController::class, 'historial']);
@@ -46,9 +53,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('materiales', MaterialController::class)->except(['show']);
     Route::apiResource('medidas-materiales', MedidaMaterialController::class)->except(['show']);
 
+    //Endpoints de Servicios
+    Route::get('servicios/{id}/historial', [ServicioController::class, 'historial']);
+    Route::apiResource('servicios', ServicioController::class)->except(['show']);
+
     // Endpoints del Sprint 3 (Órdenes de Trabajo)
     Route::get('orden-trabajos', [OrdenTrabajoController::class, 'index']);
     Route::post('orden-trabajos/generar', [OrdenTrabajoController::class, 'generarDesdeCotizacion']);
+    Route::patch('/orden-trabajo/{id}/estado', [App\Http\Controllers\Api\OrdenTrabajoController::class, 'actualizarEstado']);
 
     // Endpoints del Sprint 4 (Inventario y Almacén)
     Route::get('inventario', [InventarioController::class, 'index']);

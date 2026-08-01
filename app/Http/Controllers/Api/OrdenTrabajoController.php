@@ -18,9 +18,9 @@ class OrdenTrabajoController extends Controller
         $this->ordenTrabajoService = $ordenTrabajoService;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json($this->ordenTrabajoService->listarOrdenes(), 200);
+        return response()->json($this->ordenTrabajoService->listarOrdenes($request->cotizacion_id), 200);
     }
 
     public function generarDesdeCotizacion(Request $request)
@@ -40,6 +40,28 @@ class OrdenTrabajoController extends Controller
         }
     }
 
+    public function actualizarEstado(Request $request, $id)
+    {
+        $request->validate([
+            // Validamos que solo acepte estos estados. Ajusta si manejas otros.
+            'estado_compra' => 'required|in:pendiente,pagado,cancelado'
+        ]);
+
+        $ordenTrabajo = \App\Models\OrdenTrabajo::find($id);
+
+        if (!$ordenTrabajo) {
+            return response()->json(['mensaje' => 'Orden de trabajo no encontrada'], 404);
+        }
+
+        $ordenTrabajo->update([
+            'estado_compra' => $request->estado_compra
+        ]);
+
+        return response()->json([
+            'mensaje' => 'Estado de la orden actualizado correctamente',
+            'data' => $ordenTrabajo
+        ], 200);
+    }
     /**
      * Store a newly created resource in storage.
      */

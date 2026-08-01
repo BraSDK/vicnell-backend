@@ -61,7 +61,7 @@ class CotizacionService
                 $cotizacion->detalles()->create($detalle);
             }
 
-            return $cotizacion->load('detalles', 'cliente');
+            return $cotizacion->load('detalles', 'cliente', 'usuario');
         });
     }
 

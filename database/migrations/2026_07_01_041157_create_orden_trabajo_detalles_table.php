@@ -15,8 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('orden_trabajo_id')->constrained('orden_trabajos')->onDelete('cascade');
         
-            // APUNTAMOS EXACTAMENTE A TU TABLA 'item_catalogos'
-            $table->foreignId('item_catalogo_id')->nullable()->constrained('item_catalogos')->onDelete('set null');
+            // CORRECCIÓN: Usamos el patrón polimórfico que armamos para la cotización
+            $table->enum('tipo_item', ['medida_material', 'servicio']);
+            $table->unsignedBigInteger('item_id');
             
             $table->string('descripcion_item'); 
             $table->integer('cantidad_pedida');

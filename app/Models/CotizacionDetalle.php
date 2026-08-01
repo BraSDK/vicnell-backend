@@ -13,7 +13,8 @@ class CotizacionDetalle extends Model
 
     protected $fillable = [
         'cotizacion_id',
-        'item_catalogo_id',
+        'tipo_item',         
+        'item_id',
         'descripcion_elemento',
         'cantidad',
         'costo_unitario_proveedor',
