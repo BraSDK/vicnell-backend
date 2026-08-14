@@ -9,8 +9,17 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class MedidaMaterial extends Model
 {
     protected $table = 'medidas_materiales';
-    protected $fillable = ['material_id', 'proveedor_id', 'dimensiones', 'unidad_medida', 'costo_base'];
-
+    protected $fillable = [
+        'material_id',
+        'proveedor_id',
+        'ancho_cm',         // <-- NUEVO
+        'alto_cm',          // <-- NUEVO
+        'maquina_id',       // <-- NUEVO
+        'pdf_corte_base',   // <-- NUEVO
+        'unidad_medida',
+        'costo_base'
+    ];
+    
     public function material(): BelongsTo
     {
         return $this->belongsTo(Material::class, 'material_id');
@@ -19,6 +28,11 @@ class MedidaMaterial extends Model
     public function proveedor(): BelongsTo
     {
         return $this->belongsTo(Proveedor::class, 'proveedor_id');
+    }
+
+    public function maquina(): BelongsTo
+    {
+        return $this->belongsTo(Maquina::class, 'maquina_id');
     }
 
     // Relación Polimórfica: Permite a esta medida tener muchos historiales

@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'medida_material' => 'App\Models\MedidaMaterial',  // <-- Ajusta si tu modelo se llama MedidaMaterial
             'servicio'        => 'App\Models\Servicio',  // <-- Ajusta si tu modelo tiene otro nombre
+            'maquina'         => 'App\Models\Maquina',
         ]);
     }
 }

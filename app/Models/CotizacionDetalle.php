@@ -18,7 +18,8 @@ class CotizacionDetalle extends Model
         'descripcion_elemento',
         'cantidad',
         'costo_unitario_proveedor',
-        'subtotal_proveedor'
+        'subtotal_proveedor',
+        'pdf_corte_personalizado'
     ];
 
     public function cotizacion(): BelongsTo

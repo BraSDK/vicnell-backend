@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\TipoMaterialController;
 use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\MedidaMaterialController;
 use App\Http\Controllers\Api\ServicioController;
+use App\Http\Controllers\Api\MaquinaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,14 +45,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('cotizaciones/{id}/estado', [CotizacionController::class, 'cambiarEstado']);
     Route::apiResource('cotizaciones', CotizacionController::class)->only(['index', 'store', 'show']);
     Route::patch('cotizaciones/{id}/margen', [CotizacionController::class, 'cambiarMargen']);
+    Route::post('cotizaciones/subir-corte', [CotizacionController::class, 'subirPdfCortePersonalizado']);
 
     // Endpoints del Sprint 2 (Materiales)
     Route::get('medidas-materiales/{id}/historial', [MedidaMaterialController::class, 'historial']);
 
-    // Rutas CRUD
+    // Rutas de Materiales
     Route::apiResource('tipos-materiales', TipoMaterialController::class)->except(['show']);
     Route::apiResource('materiales', MaterialController::class)->except(['show']);
     Route::apiResource('medidas-materiales', MedidaMaterialController::class)->except(['show']);
+
+    // Rutas de Maquinas
+    Route::apiResource('maquinas', MaquinaController::class);
 
     //Endpoints de Servicios
     Route::get('servicios/{id}/historial', [ServicioController::class, 'historial']);

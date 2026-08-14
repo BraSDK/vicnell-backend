@@ -49,7 +49,9 @@ class CotizacionController extends Controller
             'detalles.*.cantidad' => 'required|integer|min:1',
             'detalles.*.costo_unitario_proveedor' => 'required|numeric|min:0',
             'detalles.*.tipo_item' => 'required|in:medida_material,servicio',
-            'detalles.*.item_id' => 'required|integer'
+            'detalles.*.item_id' => 'required|integer',
+            // Añadimos la validación para la ruta del PDF personalizado
+            'detalles.*.pdf_corte_personalizado' => 'nullable|string'
         ]);
 
         // Incluimos los márgenes en los datos de la cabecera
@@ -132,6 +134,22 @@ class CotizacionController extends Controller
         return response()->json([
             'mensaje' => 'Margen de cotización actualizado. El PDF reflejará los nuevos precios.',
             'data' => $cotizacion
+        ], 200);
+    }
+
+    public function subirPdfCortePersonalizado(Request $request)
+    {
+        $request->validate([
+            'archivo_pdf' => 'required|file|mimes:pdf|max:5120' // Max 5MB
+        ]);
+
+        // Guardamos el archivo en la carpeta storage/app/public/cortes_personalizados
+        $path = $request->file('archivo_pdf')->store('cortes_personalizados', 'public');
+
+        return response()->json([
+            'mensaje' => 'Plano de corte subido con éxito',
+            'ruta' => $path, // Ej: cortes_personalizados/xZy12...pdf
+            'url_completa' => asset('storage/' . $path) // Para poder previsualizarlo en React
         ], 200);
     }
 
