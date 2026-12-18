@@ -35,6 +35,9 @@ class ClienteController extends Controller
             'correo' => 'nullable|email|max:255',
             'telefono' => 'nullable|string|max:20',
             'direccion' => 'nullable|string|max:255',
+            'margen_1' => 'nullable|numeric|min:0|max:99.99',
+            'margen_2' => 'nullable|numeric|min:0|max:99.99',
+            'margen_3' => 'nullable|numeric|min:0|max:99.99',
         ]);
 
         $cliente = $this->clienteService->crear($datosValidados);
@@ -65,6 +68,9 @@ class ClienteController extends Controller
             'correo' => 'nullable|email|max:255',
             'telefono' => 'nullable|string|max:20',
             'direccion' => 'nullable|string|max:255',
+            'margen_1' => 'nullable|numeric|min:0|max:99.99',
+            'margen_2' => 'nullable|numeric|min:0|max:99.99',
+            'margen_3' => 'nullable|numeric|min:0|max:99.99',
         ]);
 
         $cliente = $this->clienteService->actualizar($id, $datosValidados);

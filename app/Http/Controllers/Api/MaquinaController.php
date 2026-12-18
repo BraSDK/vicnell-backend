@@ -29,12 +29,14 @@ class MaquinaController extends Controller
             'formato_max_alto' => 'required|numeric|min:0',
             'costo_por_millar' => 'required|numeric|min:0',
             'requiere_placas' => 'boolean',
-            'costo_por_placa' => 'nullable|numeric|min:0',
+            'placas' => 'required_if:requiere_placas,true|array',
+            'placas.*.tipo' => 'required|string|max:100',
+            'placas.*.costo' => 'required|numeric|min:0',
         ]);
 
         // Si no requiere placas, garantizamos que el costo sea 0
         if (empty($datosValidados['requiere_placas'])) {
-            $datosValidados['costo_por_placa'] = 0;
+            $datosValidados['placas'] = [];
         }
 
         $maquina = $this->maquinaService->crear($datosValidados);
@@ -55,12 +57,14 @@ class MaquinaController extends Controller
             'formato_max_alto' => 'sometimes|required|numeric|min:0',
             'costo_por_millar' => 'sometimes|required|numeric|min:0',
             'requiere_placas' => 'boolean',
-            'costo_por_placa' => 'nullable|numeric|min:0',
+            'placas' => 'required_if:requiere_placas,true|array',
+            'placas.*.tipo' => 'required|string|max:100',
+            'placas.*.costo' => 'required|numeric|min:0',
         ]);
 
         // Limpieza de datos: si cambian a "no requiere placas", reseteamos el costo
         if (isset($datosValidados['requiere_placas']) && !$datosValidados['requiere_placas']) {
-            $datosValidados['costo_por_placa'] = 0;
+            $datosValidados['placas'] = 0;
         }
 
         $maquina = $this->maquinaService->actualizar($id, $datosValidados);

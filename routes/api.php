@@ -11,9 +11,10 @@ use App\Http\Controllers\Api\OrdenTrabajoController;
 use App\Http\Controllers\Api\ItemCatalogoController;
 use App\Http\Controllers\Api\TipoMaterialController;
 use App\Http\Controllers\Api\MaterialController;
-use App\Http\Controllers\Api\MedidaMaterialController;
 use App\Http\Controllers\Api\ServicioController;
 use App\Http\Controllers\Api\MaquinaController;
+use App\Http\Controllers\Api\FormatoCorteController;
+use App\Http\Controllers\Api\MedidaMaterialController;
 
 /*
 |--------------------------------------------------------------------------
@@ -58,6 +59,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Rutas de Maquinas
     Route::apiResource('maquinas', MaquinaController::class);
 
+    //
+    Route::apiResource('formatos-corte', FormatoCorteController::class)->except(['show']);
+
     //Endpoints de Servicios
     Route::get('servicios/{id}/historial', [ServicioController::class, 'historial']);
     Route::apiResource('servicios', ServicioController::class)->except(['show']);
@@ -65,6 +69,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Endpoints del Sprint 3 (Órdenes de Trabajo)
     Route::get('orden-trabajos', [OrdenTrabajoController::class, 'index']);
     Route::post('orden-trabajos/generar', [OrdenTrabajoController::class, 'generarDesdeCotizacion']);
+    Route::patch('/orden-trabajo-detalles/{id}/entrega', [OrdenTrabajoController::class, 'actualizarEntregaDetalle']);
     Route::patch('/orden-trabajo/{id}/estado', [App\Http\Controllers\Api\OrdenTrabajoController::class, 'actualizarEstado']);
 
     // Endpoints del Sprint 4 (Inventario y Almacén)

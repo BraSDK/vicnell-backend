@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cotizacion;
 use App\Models\OrdenTrabajo;
+use App\Models\OrdenTrabajoDetalle;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -99,5 +100,34 @@ class OrdenTrabajoService
         }
         
         return $query->latest()->get();
+    }
+
+    public function listarCotizacionesConOrdenesPaginado(int $perPage = 20)
+    {
+        return Cotizacion::with([
+            'cliente',
+            'ordenesTrabajo.proveedor',
+            'ordenesTrabajo.detalles',
+        ])
+        ->whereHas('ordenesTrabajo')
+        ->latest()
+        ->paginate($perPage);
+    }
+
+    public function actualizarEntregaDetalle($detalleId, string $estadoEntrega)
+    {
+        $detalle = OrdenTrabajoDetalle::find($detalleId);
+
+        if (!$detalle) {
+            throw new \Exception('Detalle de orden no encontrado.');
+        }
+
+        $detalle->update([
+            'estado_entrega' => $estadoEntrega,
+            'fecha_entrega' => $estadoEntrega === 'entregado' ? now() : null,
+        ]);
+
+        return OrdenTrabajo::with('proveedor', 'cotizacion.cliente', 'detalles')
+            ->find($detalle->orden_trabajo_id);
     }
 }

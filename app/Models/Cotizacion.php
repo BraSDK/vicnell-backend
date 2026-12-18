@@ -15,7 +15,8 @@ class Cotizacion extends Model
         'incluye_igv', 'estado', 'margen_aplicado', 'archivo_pdf','total_costo_base', 
         'porcentaje_margen_1', 'total_margen_1', 
         'porcentaje_margen_2', 'total_margen_2', 
-        'porcentaje_margen_3', 'total_margen_3'
+        'porcentaje_margen_3', 'total_margen_3',
+        'forma_pago',
     ];
 
     public function cliente(): BelongsTo
@@ -31,5 +32,10 @@ class Cotizacion extends Model
     public function detalles(): HasMany
     {
         return $this->hasMany(CotizacionDetalle::class, 'cotizacion_id');
+    }
+
+    public function ordenesTrabajo(): HasMany
+    {
+        return $this->hasMany(OrdenTrabajo::class, 'cotizacion_id');
     }
 }

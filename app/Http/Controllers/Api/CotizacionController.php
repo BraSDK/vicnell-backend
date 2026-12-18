@@ -37,27 +37,32 @@ class CotizacionController extends Controller
             'cliente_id' => 'required|exists:clientes,id',
             'usuario_id' => 'nullable|exists:users,id',
             'tiempo_entrega_dias' => 'required|integer|min:1',
+            'forma_pago' => 'nullable|string|max:100',
             'incluye_igv' => 'required|boolean',
             
             // Validamos que se puedan enviar márgenes dinámicos
-            'porcentaje_margen_1' => 'nullable|numeric|min:0',
-            'porcentaje_margen_2' => 'nullable|numeric|min:0',
-            'porcentaje_margen_3' => 'nullable|numeric|min:0',
+            'porcentaje_margen_1' => 'nullable|numeric|min:0|max:99.99',
+            'porcentaje_margen_2' => 'nullable|numeric|min:0|max:99.99',
+            'porcentaje_margen_3' => 'nullable|numeric|min:0|max:99.99',
 
             'detalles' => 'required|array|min:1',
             'detalles.*.descripcion_elemento' => 'required|string|max:255',
+            'detalles.*.formato' => 'nullable|string|max:150',
+            'detalles.*.material' => 'nullable|string|max:150',
+            'detalles.*.impresion' => 'nullable|string|max:150',
+            'detalles.*.acabados' => 'nullable|string',
             'detalles.*.cantidad' => 'required|integer|min:1',
+            'detalles.*.unidad_medida' => 'nullable|string|max:30',
             'detalles.*.costo_unitario_proveedor' => 'required|numeric|min:0',
-            'detalles.*.tipo_item' => 'required|in:medida_material,servicio',
+            'detalles.*.tipo_item' => 'required|in:medida_material,servicio,maquina',
             'detalles.*.item_id' => 'required|integer',
-            // Añadimos la validación para la ruta del PDF personalizado
-            'detalles.*.pdf_corte_personalizado' => 'nullable|string'
+            'detalles.*.pdf_corte_personalizado' => 'nullable|string',
         ]);
 
         // Incluimos los márgenes en los datos de la cabecera
         $datosCabecera = $request->only([
-            'cliente_id', 'usuario_id', 'tiempo_entrega_dias', 'incluye_igv',
-            'porcentaje_margen_1', 'porcentaje_margen_2', 'porcentaje_margen_3'
+            'cliente_id', 'usuario_id', 'tiempo_entrega_dias', 'forma_pago', 'incluye_igv',
+            'porcentaje_margen_1', 'porcentaje_margen_2', 'porcentaje_margen_3',
         ]);
         $detalles = $request->input('detalles');
 

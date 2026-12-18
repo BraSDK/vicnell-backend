@@ -12,12 +12,18 @@ class OrdenTrabajoDetalle extends Model
 
     protected $fillable = [
         'orden_trabajo_id',
-        'tipo_item',        // <-- NUEVO
-        'item_id',          // <-- NUEVO
+        'tipo_item',
+        'item_id',
         'descripcion_item',
         'cantidad_pedida',
         'costo_unitario',
-        'subtotal'
+        'subtotal',
+        'estado_entrega',
+        'fecha_entrega',
+    ];
+
+    protected $casts = [
+        'fecha_entrega' => 'datetime',
     ];
 
     public function ordenTrabajo(): BelongsTo
@@ -25,7 +31,6 @@ class OrdenTrabajoDetalle extends Model
         return $this->belongsTo(OrdenTrabajo::class, 'orden_trabajo_id');
     }
 
-    // Relación polimórfica para saber si es un Servicio o un Material
     public function item(): MorphTo
     {
         return $this->morphTo(__FUNCTION__, 'tipo_item', 'item_id');

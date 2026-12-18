@@ -12,14 +12,13 @@ class CotizacionDetalle extends Model
     protected $table = 'cotizacion_detalles';
 
     protected $fillable = [
-        'cotizacion_id',
-        'tipo_item',         
-        'item_id',
-        'descripcion_elemento',
-        'cantidad',
+        'cotizacion_id','tipo_item','item_id',
+        'descripcion_elemento','cantidad',
         'costo_unitario_proveedor',
         'subtotal_proveedor',
-        'pdf_corte_personalizado'
+        'pdf_corte_personalizado',
+        'formato', 'material', 'impresion', 
+        'acabados', 'unidad_medida',
     ];
 
     public function cotizacion(): BelongsTo

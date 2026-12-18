@@ -20,7 +20,19 @@ class OrdenTrabajoController extends Controller
 
     public function index(Request $request)
     {
-        return response()->json($this->ordenTrabajoService->listarOrdenes($request->cotizacion_id), 200);
+        // Si viene cotizacion_id (vista de detalle de una orden), devolvemos sus OTs sin paginar
+        if ($request->filled('cotizacion_id')) {
+            return response()->json(
+                $this->ordenTrabajoService->listarOrdenes($request->cotizacion_id),
+                200
+            );
+        }
+
+        $perPage = (int) $request->input('per_page', 20);
+        return response()->json(
+            $this->ordenTrabajoService->listarCotizacionesConOrdenesPaginado($perPage),
+            200
+        );
     }
 
     public function generarDesdeCotizacion(Request $request)
@@ -62,6 +74,24 @@ class OrdenTrabajoController extends Controller
             'data' => $ordenTrabajo
         ], 200);
     }
+
+    public function actualizarEntregaDetalle(Request $request, $id)
+    {
+        $request->validate([
+            'estado_entrega' => 'required|in:pendiente,entregado'
+        ]);
+
+        try {
+            $resultado = $this->ordenTrabajoService->actualizarEntregaDetalle($id, $request->estado_entrega);
+            return response()->json([
+                'mensaje' => 'Estado de entrega del ítem actualizado',
+                'data' => $resultado
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 404);
+        }
+    }
+    
     /**
      * Store a newly created resource in storage.
      */

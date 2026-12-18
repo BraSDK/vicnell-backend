@@ -11,6 +11,37 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function register(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|max:255|unique:users',
+            'password' => 'required|string|min:6',
+            'rol_id' => 'required|exists:roles,id'
+        ]);
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => $request-> Hash::Hash($request->password),
+            'rold_id' => $request ->rol_id,
+        ]);
+
+        //Cargar el nombre del rol directamente
+        $user->load('rol');
+        $token = $user->createToken('vicnell_auth_token')->plainTextToken;
+
+        return response()->json([
+            'message' => 'Usuario registrado exitosamente',
+            'token' => $token,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'rol' => $user->rol->name,
+            ]
+        ], 201);
+    }
     /**
      * Iniciar Sesión y emitir Token Bearer
      */

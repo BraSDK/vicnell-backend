@@ -27,9 +27,9 @@ class CotizacionService
             $m3 = $datosCabecera['porcentaje_margen_3'] ?? 43.00;
 
             // Matematica dinámica: Costo Base * (1 + (Porcentaje / 100))
-            $total1 = $totalCostoBase * (1 + ($m1 / 100));
-            $total2 = $totalCostoBase * (1 + ($m2 / 100));
-            $total3 = $totalCostoBase * (1 + ($m3 / 100));
+            $total1 = $m1 < 100 ? $totalCostoBase / (1 - ($m1 / 100)) : 0;
+            $total2 = $m2 < 100 ? $totalCostoBase / (1 - ($m2 / 100)) : 0;
+            $total3 = $m3 < 100 ? $totalCostoBase / (1 - ($m3 / 100)) : 0;
 
             // 3. Generar código correlativo de cotización
             $añoActual = date('Y');
@@ -42,6 +42,7 @@ class CotizacionService
                 'cliente_id' => $datosCabecera['cliente_id'],
                 'usuario_id' => $datosCabecera['usuario_id'] ?? null,
                 'tiempo_entrega_dias' => $datosCabecera['tiempo_entrega_dias'],
+                'forma_pago' => $datosCabecera['forma_pago'] ?? null,
                 'incluye_igv' => $datosCabecera['incluye_igv'] ?? false,
                 'estado' => 'pendiente',
                 'total_costo_base' => $totalCostoBase,
@@ -67,11 +68,11 @@ class CotizacionService
 
     public function obtenerTodas()
     {
-        return Cotizacion::with('cliente', 'usuario')->latest()->get();
+        return Cotizacion::with('cliente', 'usuario', 'detalles')->latest()->get();
     }
 
     public function obtenerPorId($id)
     {
-        return Cotizacion::with('detalles.itemCatalogo', 'cliente', 'usuario')->find($id);
+        return Cotizacion::with('detalles', 'cliente', 'usuario')->find($id);
     }
 }
