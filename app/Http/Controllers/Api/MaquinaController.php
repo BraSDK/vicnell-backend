@@ -64,7 +64,7 @@ class MaquinaController extends Controller
 
         // Limpieza de datos: si cambian a "no requiere placas", reseteamos el costo
         if (isset($datosValidados['requiere_placas']) && !$datosValidados['requiere_placas']) {
-            $datosValidados['placas'] = 0;
+            $datosValidados['placas'] = [];
         }
 
         $maquina = $this->maquinaService->actualizar($id, $datosValidados);
