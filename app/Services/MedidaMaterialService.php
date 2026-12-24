@@ -10,7 +10,9 @@ class MedidaMaterialService
     public function obtenerTodos()
     {
         // Traemos toda la jerarquía: Medida -> Material -> Tipo, y su Proveedor
-        return MedidaMaterial::with(['material.tipo', 'proveedor'])->orderBy('id', 'desc')->get();
+        return MedidaMaterial::with(['material.tipo', 'proveedor', 'maquina'])
+            ->orderBy('id', 'desc')
+            ->get();
     }
 
     public function crear(array $datos)
@@ -21,20 +23,7 @@ class MedidaMaterialService
     public function actualizar($id, array $datos)
     {
         $medida = MedidaMaterial::findOrFail($id);
-        $costoAnterior = $medida->costo_base;
-        
         $medida->update($datos);
-
-        // Disparador del Historial Polimórfico
-        if (isset($datos['costo_base']) && $costoAnterior != $datos['costo_base']) {
-            HistorialPrecio::create([
-                'tipo_item'      => 'medida_material', // El enum exacto de tu migración
-                'item_id'        => $medida->id,
-                'costo_anterior' => $costoAnterior,
-                'costo_nuevo'    => $datos['costo_base'],
-                // 'usuario_id'  => auth()->id(),
-            ]);
-        }
 
         return $medida;
     }

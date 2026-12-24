@@ -25,8 +25,6 @@ class MedidaMaterialController extends Controller
             'ancho_cm'      => 'required|numeric|min:0',
             'alto_cm'       => 'required|numeric|min:0',
             'maquina_id'    => 'nullable|exists:maquinas,id',
-            'unidad_medida' => 'required|string|max:50',
-            'costo_base'    => 'required|numeric|min:0',
             'pdf_corte_base'=> 'nullable|file|mimes:pdf|max:2048' // Validación de archivo PDF max 2MB
         ]);
         // Lógica de subida de archivo
@@ -45,8 +43,6 @@ class MedidaMaterialController extends Controller
             'ancho_cm'      => 'required|numeric|min:0',
             'alto_cm'       => 'required|numeric|min:0',
             'maquina_id'    => 'nullable|exists:maquinas,id',
-            'unidad_medida' => 'required|string|max:50',
-            'costo_base'    => 'required|numeric|min:0',
             'pdf_corte_base'=> 'nullable|file|mimes:pdf|max:2048'
         ]);
 

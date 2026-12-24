@@ -6,9 +6,17 @@ use App\Models\Proveedor;
 
 class ProveedorService
 {
-    public function obtenerTodos()
+    public function obtenerTodos(?string $tipo = null)
     {
-        return Proveedor::all();
+        return Proveedor::when($tipo, function ($query) use ($tipo) {
+            if (in_array($tipo, ['material', 'impresion'], true)) {
+                $query->whereIn('tipo_proveedor', [$tipo, 'ambos']);
+            } else {
+                $query->where('tipo_proveedor', $tipo);
+            }
+        })
+        ->orderBy('razon_social', 'asc')
+        ->get();
     }
 
     public function crear(array $datos)

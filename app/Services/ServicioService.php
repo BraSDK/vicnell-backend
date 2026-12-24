@@ -21,20 +21,7 @@ class ServicioService
     public function actualizar($id, array $datos)
     {
         $servicio = Servicio::findOrFail($id);
-        $costoAnterior = $servicio->costo_base;
-        
         $servicio->update($datos);
-
-        // Disparador del Historial Polimórfico para 'servicio'
-        if (isset($datos['costo_base']) && $costoAnterior != $datos['costo_base']) {
-            HistorialPrecio::create([
-                'tipo_item'      => 'servicio', // Debe coincidir con el enum de la BD
-                'item_id'        => $servicio->id,
-                'costo_anterior' => $costoAnterior,
-                'costo_nuevo'    => $datos['costo_base'],
-                // 'usuario_id'  => auth()->id(),
-            ]);
-        }
 
         return $servicio;
     }

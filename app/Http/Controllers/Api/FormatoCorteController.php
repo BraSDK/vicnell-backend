@@ -17,17 +17,29 @@ class FormatoCorteController extends Controller
 
     public function index(Request $request)
     {
-        $tipo = $request->query('tipo'); // Permite filtrar opcionalmente por ?tipo=pliego o ?tipo=corte
+        $tipo = $request->query('tipo');
         return response()->json($this->formatoCorteService->obtenerTodos($tipo), 200);
+    }
+
+    public function show($id)
+    {
+        return response()->json($this->formatoCorteService->obtenerPorId($id), 200);
     }
 
     public function store(Request $request)
     {
         $datosValidados = $request->validate([
+            'proveedor_id' => 'nullable|exists:proveedores,id',
+            'material_id' => 'nullable|exists:materiales,id',
+            'servicio_id' => 'nullable|exists:servicios,id',
             'nombre' => 'required|string|max:150',
             'tipo' => 'required|in:pliego,corte',
             'ancho' => 'required|numeric|min:0.1',
             'alto' => 'required|numeric|min:0.1',
+            'precios' => 'nullable|array',
+            'precios.*.unidad_medida' => 'required|string|max:50',
+            'precios.*.cantidad' => 'required|numeric|min:0.01',
+            'precios.*.precio' => 'required|numeric|min:0',
         ]);
 
         $formato = $this->formatoCorteService->crear($datosValidados);
@@ -37,10 +49,17 @@ class FormatoCorteController extends Controller
     public function update(Request $request, $id)
     {
         $datosValidados = $request->validate([
+            'proveedor_id' => 'nullable|exists:proveedores,id',
+            'material_id' => 'nullable|exists:materiales,id',
+            'servicio_id' => 'nullable|exists:servicios,id',
             'nombre' => 'sometimes|required|string|max:150',
             'tipo' => 'sometimes|required|in:pliego,corte',
             'ancho' => 'sometimes|required|numeric|min:0.1',
             'alto' => 'sometimes|required|numeric|min:0.1',
+            'precios' => 'nullable|array',
+            'precios.*.unidad_medida' => 'required|string|max:50',
+            'precios.*.cantidad' => 'required|numeric|min:0.01',
+            'precios.*.precio' => 'required|numeric|min:0',
         ]);
 
         $formato = $this->formatoCorteService->actualizar($id, $datosValidados);

@@ -25,8 +25,6 @@ class ServicioController extends Controller
         $datos = $request->validate([
             'proveedor_id'  => 'required|exists:proveedores,id',
             'nombre'        => 'required|string|max:255',
-            'unidad_medida' => 'required|string|max:50',
-            'costo_base'    => 'required|numeric|min:0',
         ]);
 
         return response()->json(['mensaje' => 'Servicio registrado', 'data' => $this->service->crear($datos)], 201);
@@ -37,8 +35,6 @@ class ServicioController extends Controller
         $datos = $request->validate([
             'proveedor_id'  => 'required|exists:proveedores,id',
             'nombre'        => 'required|string|max:255',
-            'unidad_medida' => 'required|string|max:50',
-            'costo_base'    => 'required|numeric|min:0',
         ]);
 
         return response()->json(['mensaje' => 'Servicio actualizado', 'data' => $this->service->actualizar($id, $datos)], 200);

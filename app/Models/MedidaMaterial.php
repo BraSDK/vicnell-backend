@@ -12,12 +12,10 @@ class MedidaMaterial extends Model
     protected $fillable = [
         'material_id',
         'proveedor_id',
-        'ancho_cm',         // <-- NUEVO
-        'alto_cm',          // <-- NUEVO
-        'maquina_id',       // <-- NUEVO
-        'pdf_corte_base',   // <-- NUEVO
-        'unidad_medida',
-        'costo_base'
+        'ancho_cm',         
+        'alto_cm',          
+        'maquina_id',       
+        'pdf_corte_base',   
     ];
     
     public function material(): BelongsTo

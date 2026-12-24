@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class Servicio extends Model
 {
     protected $table = 'servicios';
-    protected $fillable = ['proveedor_id', 'nombre', 'unidad_medida', 'costo_base'];
+    protected $fillable = ['proveedor_id', 'nombre'];
 
     public function proveedor(): BelongsTo
     {
